@@ -1,0 +1,868 @@
+{
+  "name": "Kursanmeldung mit Warteliste",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Willkommen",
+        "formDescription": "Was möchtest du tun?",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Wähle bitte eine der drei Möglichkeiten.",
+              "fieldType": "radio",
+              "fieldName": "aktion",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Anmelden"
+                  },
+                  {
+                    "option": "Abmelden"
+                  },
+                  {
+                    "option": "Auswertung"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9bda5605-eb6a-465d-8eb1-5a73cf23502b",
+      "name": "Startseite",
+      "webhookId": "9f666f44-7e5f-4841-9c6f-be9d64a36487"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.aktion }}",
+                    "rightValue": "Anmelden",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "cb7e73ae-d86d-4758-b995-f61b5f823014"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "anmelden"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "56505008-4aa3-461d-bc8b-5f519ef98995",
+                    "leftValue": "={{ $json.aktion }}",
+                    "rightValue": "Abmelden",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "abmelden"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9e55b8a7-9534-45ca-92d4-fb53f7b867b1",
+                    "leftValue": "={{ $json.aktion }}",
+                    "rightValue": "Auswertung",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "auswertung"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "46640be6-63a3-4cf2-8a63-de179a4de39c",
+      "name": "Nach Aktion verzweigen"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "fieldName": "schueler",
+              "placeholder": "Hans Muster",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Kursnummer",
+              "fieldType": "number",
+              "fieldName": "kurs_id",
+              "placeholder": "1 = Robotik, 2 = Theater, 3 = Schach",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formDescription": "Bitte trag deine Daten ein.\nDie Kursnummern sind wie folgt:\n1 = Robotik, 2 = Theater, 3 = Schach"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        448,
+        -192
+      ],
+      "id": "9d30febc-f0e5-46c2-bd86-611ba965a4b8",
+      "name": "Name und Kurs abfragen",
+      "webhookId": "efe93aa6-3c0c-4b13-b7ef-f1a3cca544aa",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "kurse",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.kurs_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -192
+      ],
+      "id": "fdec6528-1ba3-4ac0-a3eb-5c78d0313c33",
+      "name": "Kurs suchen",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Anmeldung nicht möglich",
+        "completionMessage": "Diesen Kurs gibt es nicht",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "d9d164aa-de09-475b-8685-ab35eaa56f4d",
+      "name": "Fehler: Kurs gibt es nicht",
+      "webhookId": "d6a6290f-2712-4d61-87b2-f064af09edf5"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "anmeldungen",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schueler",
+              "keyValue": "={{ $('Name und Kurs abfragen').item.json.schueler }}"
+            },
+            {
+              "keyName": "kurs_id",
+              "keyValue": "={{ $('Name und Kurs abfragen').item.json.kurs_id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "neq",
+              "keyValue": "abgemeldet"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -336
+      ],
+      "id": "ea4fb452-32a4-4f08-963e-4168c3fd7959",
+      "name": "Schülerabgleich",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "anmeldungen",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "schueler": "={{ $('Name und Kurs abfragen').item.json.schueler }}",
+            "kurs_id": "={{ $('Name und Kurs abfragen').item.json.kurs_id }}",
+            "status": "angemeldet"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "schueler",
+              "displayName": "schueler",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "kurs_id",
+              "displayName": "kurs_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "abgemeldet_am",
+              "displayName": "abgemeldet_am",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -704
+      ],
+      "id": "09841ecc-e1dc-4fc8-922b-7e96eaff107e",
+      "name": "anmelden"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "kurse",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('Kurs suchen').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "belegt": "={{ $('Kurs suchen').item.json.belegt  + 1}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "leitung",
+              "displayName": "leitung",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "min_klasse",
+              "displayName": "min_klasse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "max_klasse",
+              "displayName": "max_klasse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "max_plaetze",
+              "displayName": "max_plaetze",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "belegt",
+              "displayName": "belegt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "anmeldeschluss",
+              "displayName": "anmeldeschluss",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "aktiv",
+              "displayName": "aktiv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1984,
+        -704
+      ],
+      "id": "bcbf75f5-c241-49ed-9792-95919f9194ec",
+      "name": "Update belegt"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Anmeldung abgelehnt",
+        "completionMessage": "Du bist für diesen Kurs schon angemeldet oder stehst auf der Warteliste.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1552,
+        -352
+      ],
+      "id": "8de43104-0b93-4a4a-b67e-005c837bb31d",
+      "name": "Fehler: Anmeldung abgelehnt",
+      "webhookId": "35e65001-c47f-4df7-b015-41768bb45d86"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5c1dcba6-1227-458f-a0d6-f029f761f72a",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -192
+      ],
+      "id": "a2646fa0-cb46-4295-9abf-8675cbfcc91a",
+      "name": "Existiert der Kurs?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9b87b1ee-d19f-4180-b5e1-70711cec459b",
+              "leftValue": "={{ $('Kurs suchen').item.json.max_plaetze }}",
+              "rightValue": "={{ $('Kurs suchen').item.json.belegt }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1552,
+        -576
+      ],
+      "id": "03feb1af-d586-4a0f-85f6-e09987d6cb2f",
+      "name": "Platz frei?",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "14dfe256-618c-4a9b-ba0e-9d8815c4734c",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1344,
+        -448
+      ],
+      "id": "f946c369-4322-49c8-9c03-19d0484943f5",
+      "name": "noch nicht eingeschrieben?"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Anmeldung war erfolgreich",
+        "completionMessage": "=Du hast dich erfolgreich für den Kurs {{ $('Kurs suchen').item.json.name }} angemeldet. Wir gratulieren!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2176,
+        -704
+      ],
+      "id": "aaeb0448-a77b-47ab-a59f-466c302b6f74",
+      "name": "Seite: Anmeldung bestätigt",
+      "webhookId": "2db16559-c037-4e70-a3f6-898dc741ef00"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "anmeldungen",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "schueler": "={{ $('Name und Kurs abfragen').item.json.schueler }}",
+            "kurs_id": "={{ $('Name und Kurs abfragen').item.json.kurs_id }}",
+            "status": "warteliste"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "schueler",
+              "displayName": "schueler",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "kurs_id",
+              "displayName": "kurs_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "abgemeldet_am",
+              "displayName": "abgemeldet_am",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -512
+      ],
+      "id": "6e2bb828-1dee-4ccb-9292-e516aeae7a9e",
+      "name": "Warteliste",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "anmeldungen",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "kurs_id",
+              "keyValue": "={{ $('Kurs suchen').item.json.id }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "warteliste"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1984,
+        -512
+      ],
+      "id": "97346ba4-c9b6-4ff3-b323-fad9e2a75e90",
+      "name": "Status Warteliste",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "In der Warteliste eingeschrieben",
+        "completionMessage": "=Der gewünschte Kurs ist leider schon voll. Du bist in der Warteliste auf Platz {{ $input.all().length }} eingetragen. ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2176,
+        -512
+      ],
+      "id": "f5dfa3ca-3d6f-4d6c-b08e-f9e7fdaccf30",
+      "name": "Seite: Eintrag Warteliste",
+      "webhookId": "e054b3ed-649f-45bd-9a57-1e1b14ef60b2",
+      "executeOnce": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Startseite": {
+      "main": [
+        [
+          {
+            "node": "Nach Aktion verzweigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nach Aktion verzweigen": {
+      "main": [
+        [
+          {
+            "node": "Name und Kurs abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Name und Kurs abfragen": {
+      "main": [
+        [
+          {
+            "node": "Kurs suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kurs suchen": {
+      "main": [
+        [
+          {
+            "node": "Existiert der Kurs?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schülerabgleich": {
+      "main": [
+        [
+          {
+            "node": "noch nicht eingeschrieben?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "anmelden": {
+      "main": [
+        [
+          {
+            "node": "Update belegt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existiert der Kurs?": {
+      "main": [
+        [
+          {
+            "node": "Schülerabgleich",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler: Kurs gibt es nicht",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Platz frei?": {
+      "main": [
+        [
+          {
+            "node": "anmelden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warteliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "noch nicht eingeschrieben?": {
+      "main": [
+        [
+          {
+            "node": "Platz frei?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler: Anmeldung abgelehnt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update belegt": {
+      "main": [
+        [
+          {
+            "node": "Seite: Anmeldung bestätigt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warteliste": {
+      "main": [
+        [
+          {
+            "node": "Status Warteliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Warteliste": {
+      "main": [
+        [
+          {
+            "node": "Seite: Eintrag Warteliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Zurich",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "333bcc6b-62d7-4ad8-9d07-6264d9325565",
+  "meta": {
+    "instanceId": "00932d34e786bc395d06f836477e1071a78b68053a8c572e1711c1b9406eeeef"
+  },
+  "nodeGroups": [],
+  "id": "mb3KjRvxQljFqkCB",
+  "tags": []
+}
