@@ -1267,60 +1267,7 @@
       "webhookId": "1c30771c-6b98-4417-b720-0c15c41cdec9"
     }
   ],
-  "pinData": {
-    "Update status \"abgemeldet\"": [
-      {
-        "json": {
-          "schueler": "Gido Gans",
-          "kurs_id": 1,
-          "status": "abgemeldet",
-          "abgemeldet_am": "2026-12-21T23:00:00.000Z",
-          "id": 2,
-          "createdAt": "2026-12-21T21:43:16.351Z",
-          "updatedAt": "2026-12-22T21:49:52.038Z"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ],
-    "belegt lesen": [
-      {
-        "json": {
-          "name": "Robotik",
-          "leitung": "Frau Albers",
-          "min_klasse": 5,
-          "max_klasse": 8,
-          "max_plaetze": 2,
-          "belegt": 2,
-          "anmeldeschluss": "2027-06-30T00:00:00.000Z",
-          "aktiv": true,
-          "id": 1,
-          "createdAt": "2026-12-17T21:19:29.565Z",
-          "updatedAt": "2026-12-21T21:43:16.396Z"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ],
-    "Abgleich Status Warteliste": [
-      {
-        "json": {
-          "schueler": "Hans Muster",
-          "kurs_id": 1,
-          "status": "warteliste",
-          "abgemeldet_am": null,
-          "id": 8,
-          "createdAt": "2026-12-27T08:25:25.352Z",
-          "updatedAt": "2026-12-27T08:25:25.352Z"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Startseite": {
       "main": [
